@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SİNYAL LAB — Sensör ve Zaman Serisi Anomali Analiz Motoru</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="{{ url_for('static', filename='arayuz.js') }}" defer></script>
+</head>
+<body>
+  <header class="ust-cubuk">
+    <div class="baslik-grubu">
+      <h1 class="uygulama-adi">SİNYAL LAB</h1>
+      <span class="ayirici" aria-hidden="true">—</span>
+      <p class="alt-baslik">Sensör ve Zaman Serisi Anomali Analiz Motoru</p>
+    </div>
+    <div class="ust-eylemler">
+      <span id="durum-bilgisi" class="durum-bilgisi" aria-live="polite">Hazır</span>
+      <button type="button" id="rapor-indir-dugmesi" class="birincil-dugme">CSV Raporu İndir</button>
+    </div>
+  </header>
+
+  <div class="ana-yerlesim">
+    <aside class="kontrol-paneli" aria-label="Analiz Parametreleri">
+      <section class="panel-bolumu">
+        <h2 class="panel-baslik">Sensör Kanalı</h2>
+        <label class="alan-etiketi" for="sensor-secimi">İncelenecek Sensör</label>
+        <select id="sensor-secimi" class="secim-kutusu">
+          <option value="sicaklik" selected>Sıcaklık (°C)</option>
+          <option value="basinc">Basınç (bar)</option>
+          <option value="titresim">Titreşim (mm/s)</option>
+        </select>
+      </section>
+
+      <section class="panel-bolumu">
+        <h2 class="panel-baslik">Veri Üretimi</h2>
+
+        <div class="parametre-satiri">
+          <div class="parametre-ust">
+            <label for="satir-sayisi">Veri Noktası Sayısı</label>
+            <output id="satir-sayisi-deger" for="satir-sayisi">1000</output>
+          </div>
+          <input type="range" id="satir-sayisi" min="500" max="3000" step="100" value="1000">
+        </div>
+
+        <div class="parametre-satiri">
+          <div class="parametre-ust">
+            <label for="sapma-sayisi">Yapay Sapma Sayısı</label>
+            <output id="sapma-sayisi-deger" for="sapma-sayisi">25</output>
+          </div>
+          <input type="range" id="sapma-sayisi" min="5" max="100" step="1" value="25">
+        </div>
+
+        <div class="parametre-satiri">
+          <label class="alan-etiketi" for="rastgelelik-tohumu">Rastgelelik Tohumu</label>
+          <input type="number" id="rastgelelik-tohumu" class="sayi-girisi" min="0" max="99999" step="1" value="42">
+        </div>
+      </section>
+
+      <section class="panel-bolumu">
+        <h2 class="panel-baslik">Model Ayarları</h2>
+
+        <div class="parametre-satiri">
+          <div class="parametre-ust">
+            <label for="sapma-orani">IF Hassasiyeti (Contamination)</label>
+            <output id="sapma-orani-deger" for="sapma-orani">0.025</output>
+          </div>
+          <input type="range" id="sapma-orani" min="0.01" max="0.15" step="0.005" value="0.025">
+        </div>
+
+        <div class="parametre-satiri">
+          <div class="parametre-ust">
+            <label for="pencere-boyutu">Z-Skoru Pencere Boyutu</label>
+            <output id="pencere-boyutu-deger" for="pencere-boyutu">30</output>
+          </div>
+          <input type="range" id="pencere-boyutu" min="10" max="120" step="5" value="30">
+        </div>
+
+        <div class="parametre-satiri">
+          <div class="parametre-ust">
+            <label for="esik-degeri">Z-Skoru Eşik Değeri</label>
+            <output id="esik-degeri-deger" for="esik-degeri">3.0</output>
+          </div>
+          <input type="range" id="esik-degeri" min="1.5" max="4.5" step="0.1" value="3.0">
+        </div>
+      </section>
+    </aside>
+
+    <main class="icerik-alani">
+      <section class="metrik-izgarasi" aria-label="Özet Göstergeler">
+        <article class="metrik-karti">
+          <span class="metrik-etiketi">Toplam Kayıt</span>
+          <strong id="metrik-toplam" class="metrik-degeri">—</strong>
+        </article>
+        <article class="metrik-karti">
+          <span class="metrik-etiketi">Z-Skoru Tespitleri</span>
+          <strong id="metrik-z" class="metrik-degeri metrik-z-vurgu">—</strong>
+        </article>
+        <article class="metrik-karti">
+          <span class="metrik-etiketi">Isolation Forest Tespitleri</span>
+          <strong id="metrik-if" class="metrik-degeri metrik-if-vurgu">—</strong>
+        </article>
+        <article class="metrik-karti">
+          <span class="metrik-etiketi">Ortak Tespitler</span>
+          <strong id="metrik-ortak" class="metrik-degeri">—</strong>
+        </article>
+      </section>
+
+      <section class="kart grafik-karti" aria-label="Zaman Serisi Grafiği">
+        <div class="kart-ust">
+          <h2 id="grafik-basligi" class="kart-basligi">Zaman Serisi Analizi</h2>
+          <div class="isaretci-secimi" role="radiogroup" aria-label="Grafik İşaretçi Seçimi">
+            <label class="radyo-etiket">
+              <input type="radio" name="gosterim_modu" value="her_iki" checked>
+              <span>Her İki Model</span>
+            </label>
+            <label class="radyo-etiket">
+              <input type="radio" name="gosterim_modu" value="yalnizca_z">
+              <span>Yalnızca Z-Skoru</span>
+            </label>
+            <label class="radyo-etiket">
+              <input type="radio" name="gosterim_modu" value="yalnizca_if">
+              <span>Yalnızca Isolation Forest</span>
+            </label>
+            <label class="radyo-etiket">
+              <input type="radio" name="gosterim_modu" value="yalnizca_sinyal">
+              <span>Yalnızca Sinyal</span>
+            </label>
+          </div>
+        </div>
+        <div id="zaman-serisi-grafigi" class="zaman-grafik-alani"></div>
+      </section>
+
+      <section class="kart sekme-karti" aria-label="Detaylı Analiz">
+        <div class="sekme-listesi" role="tablist" aria-label="Analiz Sekmeleri">
+          <button
+            type="button"
+            id="sekme-dugme-karsilastirma"
+            class="sekme-dugmesi"
+            role="tab"
+            aria-selected="true"
+            tabindex="0"
+          >Model Karşılaştırması</button>
+          <button
+            type="button"
+            id="sekme-dugme-kayitlar"
+            class="sekme-dugmesi"
+            role="tab"
+            aria-selected="false"
+            tabindex="-1"
+          >Anomali Kayıtları</button>
+        </div>
+
+        <div
+          id="panel-karsilastirma"
+          role="tabpanel"
+          aria-labelledby="sekme-dugme-karsilastirma"
+        >
+          <div class="sekme-icerik">
+            <div class="karsilastirma-duzeni">
+              <div class="tablo-kapsayici" tabindex="0" role="region" aria-label="Model Performans Tablosu">
+                <table class="veri-tablosu">
+                  <thead>
+                    <tr>
+                      <th scope="col">Model</th>
+                      <th scope="col" class="sayisal">Kesinlik</th>
+                      <th scope="col" class="sayisal">Duyarlılık</th>
+                      <th scope="col" class="sayisal">F1 Skoru</th>
+                      <th scope="col" class="sayisal">Toplam Tespit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="metrik-tablo-govdesi"></tbody>
+                </table>
+              </div>
+              <div id="karsilastirma-grafigi" class="karsilastirma-grafik-alani"></div>
+            </div>
+            <p class="teknik-not">
+              <strong>Teknik Not —</strong> Hareketli Z-Skoru yalnızca seçili sensör kanalında yerel ortalama ve standart sapmadan ani kopuşları yakalar. Isolation Forest ise sıcaklık, basınç ve titreşim kanallarını eşzamanlı değerlendirerek çok değişkenli aykırılıkları tespit eder.
+            </p>
+          </div>
+        </div>
+
+        <div
+          id="panel-kayitlar"
+          role="tabpanel"
+          aria-labelledby="sekme-dugme-kayitlar"
+          hidden
+        >
+          <div class="sekme-icerik">
+            <div class="kayit-ust-bilgi">
+              <span id="kayit-sayisi-bilgisi" class="ikincil-metin">0 kayıt listeleniyor</span>
+            </div>
+            <div class="tablo-kapsayici kaydirilabilir-tablo" tabindex="0" role="region" aria-label="Tespit Edilen Anomali Kayıtları">
+              <table class="veri-tablosu">
+                <thead>
+                  <tr>
+                    <th scope="col">Zaman Damgası</th>
+                    <th scope="col" class="sayisal">Sıcaklık (°C)</th>
+                    <th scope="col" class="sayisal">Basınç (bar)</th>
+                    <th scope="col" class="sayisal">Titreşim (mm/s)</th>
+                    <th scope="col" class="sayisal">Z-Skoru</th>
+                    <th scope="col" class="sayisal">IF Skoru</th>
+                    <th scope="col">Tespit Kaynağı</th>
+                  </tr>
+                </thead>
+                <tbody id="anomali-tablo-govdesi"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

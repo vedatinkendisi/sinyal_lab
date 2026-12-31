@@ -1,0 +1,485 @@
+/* SİNYAL LAB — Açık, ferah ve mat mühendislik arayüz stili */
+
+:root {
+  --zemin: #F6F8FA;
+  --kart: #FFFFFF;
+  --kenarlik: #D8DEE4;
+  --metin-ana: #1F2937;
+  --metin-ikincil: #64748B;
+  --vurgu: #1D4ED8;
+  --vurgu-koyu: #1E40AF;
+  --grafik-cizgi: #2563EB;
+  --z-renk: #D97706;
+  --if-renk: #DC2626;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--zemin);
+  color: var(--metin-ana);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* Üst başlık çubuğu */
+.ust-cubuk {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 10px 20px;
+  background-color: var(--kart);
+  border-bottom: 1px solid var(--kenarlik);
+}
+
+.baslik-grubu {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.uygulama-adi {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--metin-ana);
+}
+
+.ayirici {
+  color: var(--metin-ikincil);
+}
+
+.alt-baslik {
+  margin: 0;
+  font-size: 13px;
+  color: var(--metin-ikincil);
+}
+
+.ust-eylemler {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.durum-bilgisi {
+  font-size: 12px;
+  color: var(--metin-ikincil);
+}
+
+.birincil-dugme {
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #FFFFFF;
+  background-color: var(--vurgu);
+  border: 1px solid var(--vurgu);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.birincil-dugme:hover {
+  background-color: var(--vurgu-koyu);
+  border-color: var(--vurgu-koyu);
+}
+
+.birincil-dugme:focus-visible {
+  outline: 2px solid var(--vurgu);
+  outline-offset: 2px;
+}
+
+/* İki sütunlu ana yerleşim */
+.ana-yerlesim {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: calc(100vh - 52px);
+}
+
+/* Sol sabit kontrol paneli */
+.kontrol-paneli {
+  background-color: var(--kart);
+  border-right: 1px solid var(--kenarlik);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panel-bolumu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--kenarlik);
+}
+
+.panel-bolumu:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.panel-baslik {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--metin-ikincil);
+}
+
+.alan-etiketi {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--metin-ana);
+}
+
+.secim-kutusu,
+.sayi-girisi {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 13px;
+  color: var(--metin-ana);
+  background-color: var(--kart);
+  border: 1px solid var(--kenarlik);
+  border-radius: 4px;
+}
+
+.secim-kutusu:focus,
+.sayi-girisi:focus {
+  outline: 2px solid var(--vurgu);
+  outline-offset: 1px;
+  border-color: var(--vurgu);
+}
+
+.parametre-satiri {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.parametre-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.parametre-ust label {
+  color: var(--metin-ana);
+}
+
+.parametre-ust output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--vurgu);
+  font-size: 12px;
+}
+
+.kontrol-paneli input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--vurgu);
+  cursor: pointer;
+}
+
+/* Sağ ana içerik alanı */
+.icerik-alani {
+  padding: 18px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* Özet metrik kartları */
+.metrik-izgarasi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metrik-karti {
+  background-color: var(--kart);
+  border: 1px solid var(--kenarlik);
+  border-radius: 4px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metrik-etiketi {
+  font-size: 12px;
+  color: var(--metin-ikincil);
+}
+
+.metrik-degeri {
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--metin-ana);
+}
+
+.metrik-z-vurgu {
+  color: var(--z-renk);
+}
+
+.metrik-if-vurgu {
+  color: var(--if-renk);
+}
+
+/* Genel kart stili */
+.kart {
+  background-color: var(--kart);
+  border: 1px solid var(--kenarlik);
+  border-radius: 4px;
+}
+
+.grafik-karti {
+  padding: 14px 16px;
+}
+
+.kart-ust {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.kart-basligi {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--metin-ana);
+}
+
+.isaretci-secimi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.radyo-etiket {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--metin-ana);
+  cursor: pointer;
+}
+
+.radyo-etiket input {
+  margin: 0;
+  accent-color: var(--vurgu);
+}
+
+.zaman-grafik-alani {
+  width: 100%;
+  height: 390px;
+}
+
+/* Sekme yapısı */
+.sekme-listesi {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--kenarlik);
+  padding: 0 12px;
+  gap: 4px;
+}
+
+.sekme-dugmesi {
+  position: relative;
+  flex: none;
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--metin-ikincil);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.sekme-dugmesi:hover {
+  color: var(--metin-ana);
+}
+
+.sekme-dugmesi:focus-visible {
+  outline: 2px solid var(--vurgu);
+  outline-offset: -2px;
+}
+
+.sekme-dugmesi[aria-selected="true"] {
+  color: var(--vurgu);
+}
+
+.sekme-dugmesi[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  border-bottom: 2px solid var(--vurgu);
+}
+
+.sekme-icerik {
+  padding: 16px;
+}
+
+.karsilastirma-duzeni {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(300px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.karsilastirma-grafik-alani {
+  width: 100%;
+  height: 240px;
+}
+
+.teknik-not {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--metin-ikincil);
+  background-color: var(--zemin);
+  border: 1px solid var(--kenarlik);
+  border-radius: 4px;
+}
+
+.teknik-not strong {
+  color: var(--metin-ana);
+}
+
+/* Veri tabloları */
+.kayit-ust-bilgi {
+  margin-bottom: 10px;
+}
+
+.ikincil-metin {
+  font-size: 12px;
+  color: var(--metin-ikincil);
+}
+
+.tablo-kapsayici {
+  overflow: auto;
+  max-width: 100%;
+  border: 1px solid var(--kenarlik);
+  border-radius: 4px;
+}
+
+.kaydirilabilir-tablo {
+  max-height: 360px;
+}
+
+.veri-tablosu {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.veri-tablosu thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.veri-tablosu th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--metin-ikincil);
+  background-color: var(--zemin);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--kenarlik);
+  white-space: nowrap;
+}
+
+.veri-tablosu td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #EAECEF;
+  color: var(--metin-ana);
+  white-space: nowrap;
+}
+
+.veri-tablosu tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.veri-tablosu tbody tr:hover td {
+  background-color: #F8FAFC;
+}
+
+.veri-tablosu .sayisal {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kaynak-etiket {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 3px;
+  border: 1px solid var(--kenarlik);
+  background-color: var(--zemin);
+  color: var(--metin-ana);
+}
+
+.kaynak-z {
+  color: #92400E;
+  background-color: #FFFBEB;
+  border-color: #FDE68A;
+}
+
+.kaynak-if {
+  color: #991B1B;
+  background-color: #FEF2F2;
+  border-color: #FECACA;
+}
+
+.kaynak-ortak {
+  color: #1E3A8A;
+  background-color: #EFF6FF;
+  border-color: #BFDBFE;
+}
+
+.bos-satir {
+  text-align: center;
+  color: var(--metin-ikincil);
+  padding: 18px 12px;
+}
+
+/* Dar ekran uyumu */
+@media (max-width: 960px) {
+  .ana-yerlesim {
+    grid-template-columns: 1fr;
+  }
+
+  .kontrol-paneli {
+    border-right: none;
+    border-bottom: 1px solid var(--kenarlik);
+  }
+
+  .metrik-izgarasi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .karsilastirma-duzeni {
+    grid-template-columns: 1fr;
+  }
+}

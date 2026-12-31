@@ -1,0 +1,22 @@
+# Sanal ortamlar
+sanal_ortam/
+venv/
+.venv/
+
+# Python derleme ve onbellek dosyalari
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Ortam degiskenleri
+.env
+.env.*
+
+# Editor ve isletim sistemi dosyalari
+.vscode/
+.idea/
+*.log
+*.tmp
+*.csv
+.DS_Store
+Thumbs.db
